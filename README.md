@@ -1,4 +1,4 @@
-# ASME VIII Div. 2 Pressure Vessel Design Tool
+# ASME VIII Div. 2 Pressure Vessel Design Calculator
 
 Professional-grade Python tool for the design and 2D engineering visualization
 of cylindrical pressure vessels per **ASME BPVC Section VIII Division 2**
