@@ -1,0 +1,14 @@
+# ASME VIII Div. 2 Pressure Vessel Design Tool — Dependencies
+# All third-party libraries are OPTIONAL — the script falls back gracefully.
+
+# Core: 2D engineering drawings (highly recommended)
+matplotlib>=3.7.0
+
+# Optional: PDF report export
+fpdf2>=2.7.0
+
+# Optional: Excel report export
+openpyxl>=3.1.0
+
+# Optional: coloured terminal output
+colorama>=0.4.6

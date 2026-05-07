@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.venv/
+venv/
+
+# Tool outputs
+vessel_output/
+*.png
+*.pdf
+*.xlsx
+results.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
