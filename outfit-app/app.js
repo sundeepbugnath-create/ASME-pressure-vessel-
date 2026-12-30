@@ -70,7 +70,7 @@ const V = {
   outfits() {
     if (!items().length) return V.empty();
     compute(); const o = outfit();
-    const f = `<div class="filters">${seg('occ', E.OCC, S.occ)}<div class="row"><label class="tick" for="weather">Weather</label><select class="in" id="weather" style="width:auto">${Object.entries(E.WEATHER).map(([k, v]) => `<option value="${k}" ${k === S.weather ? 'selected' : ''}>${v}</option>`).join('')}</select>${wants().length ? `<label class="tick"><input type="checkbox" id="wish" ${S.wish ? 'checked' : ''}>Include my shopping list</label>` : ''}</div></div>`;
+    const f = `<div class="filters">${seg('occ', E.OCC, S.occ)}<div class="row"><label class="tick" for="weather">Weather</label><select class="in" id="weather" style="width:auto">${Object.entries(E.WEATHER).map(([k, v]) => `<option value="${k}" ${k === S.weather ? 'selected' : ''}>${v}</option>`).join('')}</select>${wants().length ? `<label class="tick"><input type="checkbox" id="wish" ${S.wish ? 'checked' : ''}>Include shopping list</label>` : ''}</div></div>`;
     if (!o) {
       const need = missing.map(m => ({ top: 'a top', bottom: 'trousers, jeans or shorts' })[m]).join(' and ');
       return `<section class="wrap">${f}<div class="blank"><h2>${need ? `Add ${need} to get your first outfit` : 'Nothing fits those settings'}</h2><p class="mute">${need ? `You have ${plural(pool().length, 'piece')} that could be used here. An outfit needs at least a top and a bottom that suit the weather and aren’t in the laundry.` : 'Try another occasion or unlock a piece.'}</p><div class="row"><button class="btn go" data-do="add">Add clothes</button>${S.locks.length ? '<button class="btn" data-do="unlock">Unlock all pieces</button>' : ''}${S.weather !== 'any' ? '<button class="btn" data-do="anyw">Use any weather</button>' : ''}</div></div></section>`;
@@ -79,8 +79,8 @@ const V = {
     const want = o.pieces.filter(p => p.status === 'want');
     return `<section class="wrap">${f}
     <div class="stage denim"><div class="lay" style="--b:${nb};--s:${Math.max(1, Math.ceil(small.length / 2))}">${o.pieces.map(p => `<div class="pc ${small.includes(p) ? '' : 'big'}"><button class="sw" data-do="swap" data-id="${esc(p.id)}" aria-label="Swap ${esc(p.name)}">${pic(p)}<span class="nm">${esc(p.name)}</span></button><button class="lock" data-do="lock" data-id="${esc(p.id)}" aria-pressed="${S.locks.includes(p.id)}" aria-label="Keep ${esc(p.name)} in every outfit" title="Keep in every outfit">${lockI(S.locks.includes(p.id))}</button></div>`).join('')}</div></div>
-    <div class="under"><div><h3>${sc.score >= 88 ? 'Strong match' : sc.score >= E.GOOD ? 'Good match' : weak ? 'Closest you have for this' : 'A risky mix'}</h3><ul>${[...sc.bad.slice(0, 2), ...sc.why.slice(0, 3)].map(w => `<li>${esc(w)}</li>`).join('')}</ul>${want.length ? `<p style="margin-top:8px">You don’t own the ${esc(want.map(p => p.name).join(' or the '))} yet.</p>` : ''}</div>
-    <div class="row"><button class="btn go" data-do="next">Next outfit</button><button class="btn" data-do="save" ${saved ? 'disabled' : ''}>${saved ? 'Saved' : 'Save look'}</button><button class="btn" data-do="wore">Wore it today</button></div></div>
+    <div class="under"><div><h2>${sc.score >= 88 ? 'Strong match' : sc.score >= E.GOOD ? 'Good match' : weak ? 'Closest you have for this' : 'A risky mix'}</h2><ul>${[...sc.bad.slice(0, 2), ...sc.why.slice(0, 3)].map(w => `<li>${esc(w)}</li>`).join('')}</ul>${want.length ? `<p style="margin-top:8px">You don’t own the ${esc(want.map(p => p.name).join(' or the '))} yet.</p>` : ''}</div>
+    <div class="row acts"><button class="btn go" data-do="next">Next outfit</button><button class="btn" data-do="save" ${saved ? 'disabled' : ''}>${saved ? 'Saved' : 'Save look'}</button><button class="btn" data-do="wore">Wore it today</button></div></div>
     <p class="mute" style="margin-top:12px;font-size:15px">Tap a piece to swap it. Lock one to build every outfit around it.${S.locks.length ? ' <button class="txt" data-do="unlock">Unlock all</button>' : ''}</p>
     ${list.length > 1 ? `<h2 style="margin-top:32px">${weak ? 'Other options' : `${total.toLocaleString()} combinations that work`}</h2>${total > list.length && !weak ? `<p class="mute" style="margin-top:4px">Showing the ${list.length} best, before layers and accessories are mixed.</p>` : ''}<div class="more">${list.map(mini).join('')}</div>` : ''}</section>`;
   },
@@ -105,7 +105,7 @@ const V = {
 function draw() {
   if (S.mode === 'loading' && !S.demo) return;
   const a = document.activeElement, fid = a && view.contains(a) && a.id, pos = fid && a.selectionStart;
-  const sel = a && view.contains(a) && !fid && a.dataset.do ? `[data-do="${a.dataset.do}"]` + ['id', 'v', 'i'].filter(k => a.dataset[k]).map(k => `[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('') : '';
+  const sel = a && view.contains(a) && !fid ? selOf(a) : '';
   view.innerHTML = V[S.tab]();
   const f = fid ? document.getElementById(fid) : sel ? view.querySelector(sel) : null; if (f) { f.focus({ preventScroll: true }); if (fid === 'q') f.setSelectionRange(pos, pos); }
   document.querySelectorAll('nav button').forEach(b => b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -114,7 +114,11 @@ function draw() {
   n.querySelector('span').textContent = S.demo ? 'This is a sample closet. Nothing here is saved.' : 'This view can’t save your closet, so pieces you add disappear when you close it.';
   n.querySelector('button').textContent = S.demo ? 'Start my own' : ''; n.querySelector('button').hidden = !S.demo;
 }
-const go = t => { S.tab = t; draw(); scrollTo(0, 0); };
+const TABS = ['outfits', 'closet', 'shopping', 'saved'], hashTab = () => TABS.find(t => '#' + t === location.hash);
+const go = t => { S.tab = t; draw(); scrollTo(0, 0); if (hashTab() !== t && (hashTab() || t !== 'outfits')) location.hash = t; }; // the back button returns to the last tab
+addEventListener('hashchange', () => { const t = hashTab() || 'outfits'; if (t !== S.tab) { if (dlg.open) dlg.close(); S.tab = t; draw(); scrollTo(0, 0); } });
+const selOf = a => a?.dataset?.do ? `[data-do="${a.dataset.do}"]` + ['id', 'v', 'i'].filter(k => a.dataset[k]).map(k => `[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('') : '';
+let opener = '';
 let tt; function toast(msg, undo) {
   const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(tt);
   if (undo) { const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { t.hidden = true; undo(); draw(); }; t.append(b); }
@@ -228,7 +232,8 @@ function commit(ev) {
 dlg.addEventListener('close', () => {
   if (S.edit) { commit(); S.edit = null; }
   draw();
-  if (S.back) { S.back = false; adding = last; showAdding(); adding = null; dlg.showModal(); } // return to the batch just added
+  if (S.back) { S.back = false; adding = last; showAdding(); adding = null; dlg.showModal(); return; } // return to the batch just added
+  if (opener) ([...document.querySelectorAll(opener)].find(x => !x.closest('dialog') && x.offsetParent) || view).focus({ preventScroll: true });
 });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
@@ -309,7 +314,7 @@ const A = {
   },
   ask, 'ask-stop': () => ctl?.abort()
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-do],[data-tab]'); if (b && !b.disabled) A[b.dataset.do || 'tab']?.(b); });
+document.addEventListener('click', e => { if (e.target.closest('.skip')) { e.preventDefault(); return view.focus(); } const b = e.target.closest('[data-do],[data-tab]'); if (b && !b.disabled && !b.closest('dialog')) opener = selOf(b); if (b && !b.disabled) A[b.dataset.do || 'tab']?.(b); });
 document.addEventListener('submit', e => { e.preventDefault(); dlg.close(); });
 document.addEventListener('change', e => {
   const t = e.target; if (t.id === 'cam' || t.id === 'pick') return addFiles(t.files, addStatus());
@@ -322,6 +327,6 @@ for (const ev of ['dragover', 'dragleave', 'drop']) document.addEventListener(ev
 // keep filters and the typed plan when a new version reloads the page
 const hot = window.claude?.hot, KEEP = ['tab', 'occ', 'weather', 'wish', 'locks', 'slot', 'q'];
 hot?.snapshot?.(() => ({ s: Object.fromEntries(KEEP.map(k => [k, S[k]])), demo: S.demo, ask: $('#asktext').value }));
-const start = d => { if (d?.s) for (const k of KEEP) if (k in d.s) S[k] = d.s[k]; if (d?.ask) $('#asktext').value = d.ask; if (d?.demo) { demo.items = new Map(SAMPLES.map(i => [i.id, i])); S.demo = true; draw(); } connect(); };
+const start = d => { if (d?.s) for (const k of KEEP) if (k in d.s) S[k] = d.s[k]; if (hashTab()) S.tab = hashTab(); if (d?.ask) $('#asktext').value = d.ask; if (d?.demo) { demo.items = new Map(SAMPLES.map(i => [i.id, i])); S.demo = true; draw(); } connect(); };
 hot?.ready ? hot.ready(start) : start(hot?.data);
 }
